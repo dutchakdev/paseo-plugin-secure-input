@@ -111,3 +111,5 @@ Running from a checkout, the tests, the documents they hold to the code, and rel
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+For Paseo 0.19, use Node.js 22.16 or later on the daemon. This plugin also supports the earlier Paseo versions listed above.
