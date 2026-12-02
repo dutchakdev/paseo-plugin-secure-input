@@ -111,3 +111,5 @@ Running from a checkout, the tests, the documents they hold to the code, and rel
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+The Paseo 0.19 daemon raises its own runtime minimum to Node.js `>=22.16.0`.
