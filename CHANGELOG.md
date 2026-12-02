@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Spanish localization that follows the app language.
+
 ## 0.4.2 - 2026-12-02
 
 ### Changed
