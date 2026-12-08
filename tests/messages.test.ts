@@ -32,6 +32,10 @@ describe("the app's messages", () => {
 
   it("uses the app's locale, with English for any other language", () => {
     expect(translate()("form.titleOne")).toBe("Secret for the agent");
+    expect(translate("es-419")("form.titleOne")).toBe("Secreto para el agente");
+    expect(translate("es-MX")("pill.keys", { count: 1 })).toBe("1 clave");
+    expect(translate("es-MX")("pill.keys", { count: 2 })).toBe("2 claves");
+    expect(translate("es-MX")("pill.keys", { count: 1000000 })).toBe("1000000 claves");
     expect(translate("uk")("form.titleOne")).toBe("Секрет для агента");
     expect(translate("ko")("pill.keys", { count: 2 })).toBe("키 2개");
     expect(translate("fr")("form.titleOne")).toBe("Secret for the agent");

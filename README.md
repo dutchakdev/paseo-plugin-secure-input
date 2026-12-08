@@ -1,6 +1,6 @@
 ![secure-input](docs/preview.png)
 
-secure-input is a [Paseo](https://paseo.sh) plugin: an agent asks you for a password, an API key, a token or a whole credentials file in a form in the Paseo app instead of in the chat. The app seals what you enter, the daemon writes each value to a short-lived file that only your OS user can read, and the agent gets only the paths, with a skill that has it move each file's content without reading it (which holds as far as the agent follows the skill). The pill, the form and the settings screen follow the app's language: English, Korean or Ukrainian, and English for any other. Paseo has no Ukrainian setting yet.
+secure-input is a [Paseo](https://paseo.sh) plugin: an agent asks you for a password, an API key, a token or a whole credentials file in a form in the Paseo app instead of in the chat. The app seals what you enter, the daemon writes each value to a short-lived file that only your OS user can read, and the agent gets only the paths, with a skill that has it move each file's content without reading it (which holds as far as the agent follows the skill). The pill, the form and the settings screen follow the app's language: English, Korean, Spanish or Ukrainian, and English for any other. Paseo has no Ukrainian setting yet.
 
 ## Install
 

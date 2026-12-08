@@ -481,9 +481,9 @@ describe("the app's words in the documents", () => {
 
   it("follow the app's language, as the README and the listing say, in exactly the languages the resources provide", () => {
     for (const file of [README, OVERVIEW]) {
-      expect(read(file), file).toContain("The pill, the form and the settings screen follow the app's language: English, Korean or Ukrainian, and English for any other. Paseo has no Ukrainian setting yet.");
+      expect(read(file), file).toContain("The pill, the form and the settings screen follow the app's language: English, Korean, Spanish or Ukrainian, and English for any other. Paseo has no Ukrainian setting yet.");
     }
-    expect(Object.keys(messages.resources)).toEqual(["en", "uk", "ko"]);
+    expect(Object.keys(messages.resources).sort()).toEqual(["en", "es", "ko", "uk"]);
     expect(read(README)).toContain("**Secure input**");
     expect(stringsOf("index.client.tsx")).toContain("Secure input");
   });
