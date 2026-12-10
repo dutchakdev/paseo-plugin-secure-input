@@ -66,7 +66,9 @@ export const CANCELED = "the call was canceled";
 /** The parts of the drop store the registry uses. */
 export type DropPort = Pick<DropStore, "hold" | "write" | "exists" | "release" | "remove" | "sweep">;
 
-const NEXT = "End your turn now. You will receive a message when the user has submitted. Do not poll.";
+const NEXT =
+  "Tell the user why you need the secret and to open the form by clicking the Secure Input button in this chat. " +
+  "End your turn now. You will receive a message when the user has submitted. Do not poll.";
 const REQUESTS_FILE = "requests.json";
 /** What a request is refused with when the dialog could not be given its view. The part of the view that does not fit is named after it. */
 const NO_VIEW = "the request cannot be shown in the dialog";

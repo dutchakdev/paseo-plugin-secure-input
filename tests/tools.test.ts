@@ -227,10 +227,11 @@ describe("the tools an agent is given", () => {
     const { tools } = (await plugin.before("agent.open.before", sessionOpen, daemon.port)) as SessionOpenRequest;
     const described = new Map(tools.map((tool) => [tool.name, tool.description]));
     expect(described.get("request_secret")).toBe(
-      "Ask the human for secret values (passwords, API keys, tokens, private keys, connection strings, whole credential files) through a secure form in the Paseo app. " +
+      "Call this as soon as you need the human to provide a password, API key, token, private key, credential file, or connection string with credentials, or when the human asks you to open Secure Input. " +
+        "Call it before replying. Use the form in the Paseo app instead of asking for a secret in chat, a generic question, or a manual file edit. " +
         "Each value is written, exactly as typed or as the file was, to its own short-lived file that only your OS user can read; you receive the paths, never the values. " +
-        "Use this instead of asking for a secret in chat or asking the user to edit a file. " +
-        'It returns at once with status "pending": end your turn, and a message with the paths arrives when the user has submitted. Do not poll. ' +
+        'On status "pending", tell the human why you need the secret and to click the Secure Input button in this chat, then end your turn. A message with paths arrives after submission. Do not poll. ' +
+        "If a request is already pending, point the human to the existing button. Only say a request exists after the tool confirms it. " +
         "Never read, print, open, compare or log a file or directory whose name starts with si-secret-. " +
         "Move each value where it belongs without reading it (`command < PATH`, `cp PATH DESTINATION`), then delete the directory or call release_secret. " +
         "The files are deleted at the end of the turn the delivery message starts, or at the end of your next turn if it joins a running turn, and 15 minutes after they were written at the latest.",
@@ -379,7 +380,11 @@ describe("what a tool answers", () => {
   it("answers a request with its id and what to do next, as text and as structured content alike", async () => {
     const created = await call(plugin, "request_secret", asking, agentA);
     const answer = answerOf(created);
-    expect(answer).toEqual({ status: "pending", requestId: expect.stringMatching(/^r_[0-9a-f]{32}$/), next: "End your turn now. You will receive a message when the user has submitted. Do not poll." });
+    expect(answer).toEqual({
+      status: "pending",
+      requestId: expect.stringMatching(/^r_[0-9a-f]{32}$/),
+      next: "Tell the user why you need the secret and to open the form by clicking the Secure Input button in this chat. End your turn now. You will receive a message when the user has submitted. Do not poll.",
+    });
     expect(created.structuredContent).toEqual(answer);
     expect(created.isError).toBeUndefined();
     const status = await call(plugin, "request_status", { requestId: answer.requestId }, agentA);
