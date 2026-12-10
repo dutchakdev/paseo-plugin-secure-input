@@ -1,11 +1,11 @@
 ---
 name: secure-input
-description: Use when a task needs a secret from the human (a password, API key, token, private key, credentials file or connection string with credentials), or when you are about to tell the user to paste, export or type such a value themselves. Opens a secure form in the Paseo app; each value or file arrives as a short-lived file whose path you get, and you move it where it belongs without ever reading it.
+description: Use when the user asks to open Secure Input or a secure form, or when a task needs a secret from the user (password, API key, token, private key, credential file, or connection string with credentials). Call request_secret before replying. The user opens the form from the button in this Paseo chat and you get short-lived file paths.
 ---
 
 # Secure input
 
-When you need a secret, make a request instead of asking in chat. The user fills in a form in the Paseo app, each value lands in a short-lived file that only your OS user can read, and you get its path. You move the value where it belongs without reading it, then delete the file.
+When you need a secret from the user, or they ask you to open Secure Input, find and call `request_secret` before replying. The user opens the form from the button in this Paseo chat. Each submitted value lands in a short-lived file that only your OS user can read. You get its path, move the value without reading it, then delete the file.
 
 ## Hard rules
 
@@ -14,7 +14,7 @@ When you need a secret, make a request instead of asking in chat. The user fills
 - **Move, then delete or release.** Move every value in the turn when you receive the delivery message. Then delete the directory, as the message shows, or call `release_secret`. The plugin deletes the files when the turn started by the message ends. If the message joined a running turn, the files go when your next turn ends, or at their deadline if sooner.
 - **Keep a delegated move inside your turn.** The files can go when your turn ends, even while a subagent you started is still working. Move the value yourself, or wait for the subagent before you end the turn. Your requests are not its requests: `request_status` and `release_secret` answer it as if they did not exist. A subagent that needs a value after your turn makes a request of its own.
 - **Do not poll.** A request answers `End your turn now. You will receive a message when the user has submitted. Do not poll.` Do that. Call `request_status` once, and only when the user says they submitted and no message came, or that no form appeared.
-- **Say the reason yourself.** The form shows neither your reason nor your labels. In your own message, tell the user what you need, why, and that the form opens from the pill in this chat.
+- **Point to the button after the tool confirms the request.** On `pending`, tell the user what you need, why, and to click the Secure Input button in this chat. The form does not pop up automatically. If the tool reports `request_already_pending`, point to the existing button. If the call failed or is awaiting approval, say what happened.
 - **A plugin that is down is no reason to take a secret in chat.** When the tool is missing, or keeps answering `service_unavailable`, tell the user and stop.
 - **One pending request at a time.** Ask for every value a task needs in a single request.
 
@@ -26,7 +26,7 @@ The tool is `request_secret`; its full name depends on your harness:
 - Codex: a nested tool of `exec`. Find it in `ALL_TOOLS` and call `tools.mcp__paseo__request_secret(…)`.
 - Elsewhere, look for a tool whose name ends in `request_secret`.
 
-If there is none, tell the user and stop. Your harness may ask the user to allow each call of these tools; that is expected.
+If there is none after searching, tell the user and stop. Your harness may ask the user to allow the tool call before it can create the request.
 
 The input is `{ reason, fields }`, each field `{ key, label?, optional?, kind?, format? }`:
 

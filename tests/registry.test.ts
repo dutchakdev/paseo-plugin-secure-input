@@ -80,7 +80,11 @@ describe("create", () => {
     const { registry, changes } = harness();
     const first = agent("agent-1");
     const created = await registry.create(first, asking);
-    expect(created).toEqual({ status: "pending", requestId: expect.stringMatching(/^r_[0-9a-f]{32}$/), next: "End your turn now. You will receive a message when the user has submitted. Do not poll." });
+    expect(created).toEqual({
+      status: "pending",
+      requestId: expect.stringMatching(/^r_[0-9a-f]{32}$/),
+      next: expect.stringContaining("clicking the Secure Input button in this chat"),
+    });
     expect(changes.at(-1)).toMatchObject({ id: created.requestId, state: "pending", agentId: "agent-1" });
     expect(await codeOfAsync(registry.create(first, asking))).toBe("request_already_pending");
     expect((await registry.create(agent("agent-2"), asking)).status).toBe("pending");

@@ -57,7 +57,7 @@ sequenceDiagram
     P->>P: Delete the files
 ```
 
-The form shows no reason: the agent says why it asks in its own message. Deletion also runs without the agent ([When files go](#when-files-go)).
+An agent calls `request_secret` before asking you for a value, then tells you why it needs the value and points to the button in that same chat. If an agent already has a pending request, open its existing button. Deletion also runs without the agent ([When files go](#when-files-go)).
 
 ## What the agent gets
 
@@ -93,7 +93,8 @@ What you enter leaves the app only sealed to a one-time key of the request. The 
 |---|---|
 | The agent says it has no `request_secret` tool | `daemon.mcp.injectIntoAgents` is off ([Install](#install)); the provider's configuration switches Paseo's tools off; or the session opened before the plugin ran. A Codex agent may have to look in `ALL_TOOLS` |
 | The agent reports `the plugin did not start (…)` | The start-up failed and the tools refuse until it succeeds. «Plugin» reads «Did not start» with the reason, and so does `paseo plugin logs secure-input`: for example the data directory, `${PASEO_HOME:-~/.paseo}/secure-input`, or `drop/` in it, is not a private directory of your user. Remove the cause and reload the plugin. `the plugin is busy; retry in a few seconds` is a disk that stalls: nothing was done, and the agent can ask again |
-| No pill in the chat, or no **Secure input** screen | The app is older than the plugin requires ([Install](#install)), or the plugin does not run: `paseo plugin ls`, `paseo plugin logs secure-input`. The plugin retries a pill that did not land; «Errors» shows it meanwhile |
+| The agent asked for a secret, but there is no button | Ask it to call `request_secret`. If it already called the tool and got `pending`, ask it to check the same request with `request_status`. Open that agent's chat on the host where the request was made |
+| The request is pending and the button or **Secure input** screen is missing | Check the app version ([Install](#install)), `paseo plugin ls`, and `paseo plugin logs secure-input`. The plugin retries a pill that did not land; «Errors» shows it meanwhile |
 | The agent stops to ask for permission | Your harness may ask before plugin calls and file transfers. Approve only when the task and destination match what you authorised |
 | The agent never continued after you submitted | Its message waits until the daemon says the agent is idle; [SECURITY.md](SECURITY.md#crashes-stops-and-restarts) says how long and how it can be lost. Tell the agent to continue: it can call `request_status` |
 | «Secrets on the server» is red | Something in `drop/` could not be deleted, and the plugin retries ([SECURITY.md](SECURITY.md#crashes-stops-and-restarts)). Press «Delete all secret files now», or delete `drop/` by hand |

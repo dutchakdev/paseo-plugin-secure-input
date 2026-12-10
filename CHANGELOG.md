@@ -6,6 +6,10 @@
 
 - Spanish localization that follows the app language.
 
+### Changed
+
+- The request tool and bundled skill tell agents to call Secure Input before replying and point users to the chat button after the request is confirmed.
+
 ## 0.4.2 - 2026-12-02
 
 ### Changed

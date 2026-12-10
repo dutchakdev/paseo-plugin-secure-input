@@ -10,7 +10,7 @@ The pill, the form and the settings screen follow the app's language: English, K
 
 ## What the agent sees
 
-The agent has four tools, which Paseo serves beside its own: `request_secret` to ask, then `request_status`, `cancel_request` and `release_secret`. A request answers at once that it is pending; once you have submitted, the agent gets a message with the path of each file. No tool result, message, status or log holds a value. The skill that comes with the plugin tells the agent to move each value only by redirection or by copy, and never to read it.
+The agent has four tools, which Paseo serves beside its own: `request_secret` to ask, then `request_status`, `cancel_request` and `release_secret`. After the request tool confirms that a request is pending, it directs the agent to explain the request and point you to the button in the same chat. Once you submit, the agent gets a message with the path of each file. No tool result, message, status or log holds a value. The skill that comes with the plugin tells the agent to move each value only by redirection or by copy, and never to read it.
 
 ## Setup
 
