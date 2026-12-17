@@ -1,5 +1,5 @@
 import { utf8Length } from "../shared/bytes";
-import { KEY_PATTERN, LIMITS, RESERVED_KEYS } from "../shared/limits";
+import { KEY_PATTERN, LIMITS, RESERVED_KEYS, WINDOWS_DEVICE_NAME } from "../shared/limits";
 import { MAX_PAYLOAD_BYTES, payloadSize, type PayloadEntry } from "../shared/seal";
 import { hasLoneSurrogate } from "../shared/text";
 import type { RequestView } from "../shared/view";
@@ -27,11 +27,13 @@ export interface FormRow {
 /** The declared rows first, in the view's order, with ids `fieldId.declared(key)`; then the human's, `fieldId.row(n)`. */
 export interface FormState {
   rows: FormRow[];
+  windowsKeys?: true;
 }
 
 /** The form for a view: a row for each field the agent asked for, empty. */
 export function formFromView(view: RequestView): FormState {
   return {
+    ...(view.windowsKeys ? { windowsKeys: true as const } : {}),
     rows: view.fields.map((field) => ({
       id: fieldId.declared(field.key),
       key: field.key,
@@ -49,12 +51,12 @@ export function formFromView(view: RequestView): FormState {
  * a name a plain object treats specially, or names a file an earlier row names already, exactly or by letter case: two
  * such keys would be one file on a volume that ignores case. `taken` maps each earlier key, folded, to itself.
  */
-function nameOf(t: Translate, row: FormRow, taken: ReadonlyMap<string, string>): { key: string | null; error: string | null } {
+function nameOf(t: Translate, row: FormRow, taken: ReadonlyMap<string, string>, windowsKeys: boolean): { key: string | null; error: string | null } {
   if (row.declared) return { key: row.key, error: null };
   const key = row.key.trim();
   if (key === "") return { key: null, error: null };
   if (!KEY_PATTERN.test(key)) return { key: null, error: t("form.invalidName") };
-  if (RESERVED_KEYS.includes(key)) return { key: null, error: t("form.reservedName") };
+  if (RESERVED_KEYS.includes(key) || (windowsKeys && WINDOWS_DEVICE_NAME.test(key))) return { key: null, error: t("form.reservedName") };
   const earlier = taken.get(key.toLowerCase());
   return earlier === undefined ? { key, error: null } : { key: null, error: t("form.duplicateName", { key: earlier }) };
 }
@@ -100,7 +102,7 @@ export function checkForm(t: Translate, form: FormState): { entries: PayloadEntr
   const ready: Array<{ key: string; entry: (key: string) => PayloadEntry }> = [];
   let complete = true;
   for (const row of form.rows) {
-    const name = nameOf(t, row, taken);
+    const name = nameOf(t, row, taken, form.windowsKeys === true);
     const { key } = name;
     if (key !== null && !taken.has(key.toLowerCase())) taken.set(key.toLowerCase(), key);
     const value = valueOf(t, row);
@@ -140,7 +142,7 @@ function changed(form: FormState, id: string, change: (row: FormRow) => FormRow)
   if (row === undefined) return form;
   const next = change(row);
   if (next === row) return form;
-  return { rows: form.rows.map((other, at) => (at === index ? next : other)) };
+  return { ...form, rows: form.rows.map((other, at) => (at === index ? next : other)) };
 }
 
 /** What was typed into a text row. A file row has no text. */
@@ -157,7 +159,7 @@ export function setName(form: FormState, id: string, key: string): FormState {
 export function addRow(form: FormState, n: number): FormState {
   const id = fieldId.row(n);
   if (form.rows.length >= LIMITS.fields || form.rows.some((row) => row.id === id)) return form;
-  return { rows: [...form.rows, { id, key: "", declared: false, optional: false, format: "any", value: { kind: "text", text: "" } }] };
+  return { ...form, rows: [...form.rows, { id, key: "", declared: false, optional: false, format: "any", value: { kind: "text", text: "" } }] };
 }
 
 /** «✕» on a row of the human's: it goes, and its file is wiped. A field the agent asked for stays. */
@@ -165,7 +167,7 @@ export function removeRow(form: FormState, id: string): FormState {
   const row = form.rows.find((candidate) => candidate.id === id);
   if (row === undefined || row.declared) return form;
   wipeRow(row);
-  return { rows: form.rows.filter((other) => other !== row) };
+  return { ...form, rows: form.rows.filter((other) => other !== row) };
 }
 
 /** The paperclip on a text row of the human's: it becomes an empty file row, whose file no format is checked against. */

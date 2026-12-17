@@ -10,6 +10,7 @@ import { buildAad, decodeValues, digestHex, generateRequestKeyPair, open as unse
 import { RequestViewSchema } from "../../shared/view";
 import { raceDeadline } from "../io/deadline";
 import { setName, type DropFile, type DropStore, type SweepResult } from "../io/drop";
+import { isDeviceName } from "../io/windows";
 import { validateEntries } from "./entries";
 import {
   HISTORY,
@@ -503,6 +504,8 @@ export class Registry {
         const issues = parsed.error.issues.slice(0, 5).map((issue) => `${issue.path.map(String).join(".") || "request"}: ${issue.message}`);
         throw new SecureInputError("invalid_request", sanitizeText(issues.join("; "), DETAIL_MAX));
       }
+      const device = parsed.data.fields.find((field) => isDeviceName(field.key));
+      if (device !== undefined) throw new SecureInputError("invalid_request", `${device.key} is the name of a device on Windows; use another key`);
       const existing = [...this.records.values()].find((record) => record.agentId === agent.agentId && record.state === "pending");
       if (existing) throw new SecureInputError("request_already_pending", existing.id);
 

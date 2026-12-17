@@ -2,6 +2,7 @@ import { SecureInputError } from "../../shared/errors";
 import { LIMITS } from "../../shared/request";
 import { sanitizeText } from "../../shared/sanitize";
 import type { RequestView } from "../../shared/view";
+import { onWindows } from "../io/windows";
 import type { Registry, RequestRecord } from "./registry";
 
 /** Assembles what the form is given of a request. Agent-supplied text is scrubbed here, on the daemon, before it leaves. */
@@ -23,6 +24,7 @@ export function composeView(record: RequestRecord): RequestView {
     id: record.id,
     state: record.state,
     tamper: record.tamper,
+    ...(onWindows ? { windowsKeys: true as const } : {}),
     errorCode: record.errorCode,
     fields: record.request.fields.map((field) => ({
       key: field.key,

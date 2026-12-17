@@ -5,6 +5,7 @@ import { LIMITS, type Field, type InputRequest } from "../../shared/request";
 import type { FileEntry, PayloadEntry } from "../../shared/seal";
 import { hasLoneSurrogate } from "../../shared/text";
 import type { DropFile } from "../io/drop";
+import { isDeviceName } from "../io/windows";
 
 function invalid(detail: string): never {
   throw new SecureInputError("invalid_request", detail);
@@ -34,6 +35,7 @@ export function validateEntries(request: InputRequest, entries: readonly Payload
     const seen = new Set<string>();
     for (const entry of entries) {
       if (!isValidKey(entry.key)) invalid(KEY_PATTERN.test(entry.key) ? "a key name is reserved" : "a key is not a valid identifier");
+      if (isDeviceName(entry.key)) invalid("a key name is reserved");
       if (seen.has(entry.key)) invalid(`${entry.key} appears more than once`);
       seen.add(entry.key);
     }

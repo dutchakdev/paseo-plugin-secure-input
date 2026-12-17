@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Windows daemons. The plugin's directories get an access list for your account alone, in place of the modes used on macOS and Linux, and a key that Windows reserves for a device, such as `NUL` or `COM1`, is flagged before submission.
+
 ## 0.5.1 - 2026-12-16
 
 ### Fixed

@@ -51,6 +51,21 @@ describe("the form a view gives", () => {
 });
 
 describe("checkForm", () => {
+  it("keeps the other rows editable when the daemon reserves an extra name on Windows", () => {
+    const base = view([text("FIRST")]);
+    for (const key of ["Con", "NUL", "lpt9"]) {
+      const start = setText(formFromView({ ...base, windowsKeys: true }), "field:FIRST", "sample-first");
+      const form = removeRow(addRow(human(start, 1, key, "sample-second"), 2), fieldId.row(2));
+      const checked = checkForm(t, form);
+      expect(checked.entries).toBeNull();
+      expect(checked.errors.get(fieldId.row(1))).toBe(t("form.reservedName"));
+      expect(checkForm(t, setName(form, fieldId.row(1), "SECOND")).entries).toEqual([
+        { key: "FIRST", value: "sample-first" }, { key: "SECOND", value: "sample-second" },
+      ]);
+      expect(checkForm(t, human(formFromView(view([])), 1, key, "sample")).entries).toEqual([{ key, value: "sample" }]);
+    }
+  });
+
   it("keeps both text fields in order across an empty optional row", () => {
     const form = formFromView(view([text("FIRST"), text("OPTIONAL", true), text("SECOND")]));
     type(form, "field:FIRST", "one");

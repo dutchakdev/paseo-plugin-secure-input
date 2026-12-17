@@ -2,6 +2,7 @@ import { constants } from "node:fs";
 import { mkdir, open, type FileHandle } from "node:fs/promises";
 import { SecureInputError } from "../../shared/errors";
 import { uid } from "./ownership";
+import { makePrivate, onWindows } from "./windows";
 
 function unavailable(detail: string): SecureInputError {
   return new SecureInputError("service_unavailable", detail);
@@ -13,7 +14,8 @@ function unavailable(detail: string): SecureInputError {
  * handle opened without following links, and only as a directory: the owner
  * check and the chmod then concern the one inode that was opened. `what` names
  * the directory in the refusal ("data", "drop", "bridge"); it is always one
- * of our own words, never a caller's text.
+ * of our own words, never a caller's text. On Windows, which has neither those
+ * flags nor modes, `makePrivate` does both jobs with an access list.
  */
 export async function holdDirectory(directory: string, what: string): Promise<void> {
   try {
@@ -22,6 +24,13 @@ export async function holdDirectory(directory: string, what: string): Promise<vo
     throw unavailable(`the ${what} directory cannot be created`);
   }
   const unsafe = (): SecureInputError => unavailable(`the ${what} directory is not a private directory of this user`);
+  if (onWindows) {
+    try {
+      return await makePrivate(directory);
+    } catch {
+      throw unsafe();
+    }
+  }
   let handle: FileHandle;
   try {
     handle = await open(directory, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);

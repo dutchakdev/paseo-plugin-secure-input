@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { constants, type BigIntStats } from "node:fs";
 import { chmod, lstat, mkdir, open, readdir, rename, rmdir, unlink } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { SecureInputError } from "../../shared/errors";
 import { DROP_PREFIX, caseCollision, isValidKey } from "../../shared/limits";
 import { REQUEST_ID_PATTERN } from "../../shared/request-id";
@@ -9,6 +9,7 @@ import type { StillWanted } from "./atomic";
 import { errnoToken, withHandle, type OpenFile } from "./descriptor";
 import { holdDirectory } from "./directory";
 import { uid } from "./ownership";
+import { isDeviceName } from "./windows";
 
 // The drop is the one place a delivered value lives on the daemon, and this is the only code that creates or deletes
 // anything under `<data>/drop/`. A request's values are a directory `si-secret-<requestId>` (0700) with a file for each
@@ -98,16 +99,17 @@ export function setPath(root: string, requestId: string): string {
 
 /**
  * Whether `name` can be one entry of the root as a directory lists it: text, not empty, not `.` or `..`, and with no `/`
- * and no NUL in it. What a sweep or a write names to the caller is always such a name; anything else would be a path.
+ * and no NUL in it, nor on Windows a `\` or a drive (`basename` knows both). What a sweep or a write names to the caller is
+ * always such a name; anything else would be a path.
  */
 function isEntryName(name: unknown): name is string {
-  return typeof name === "string" && name !== "" && name !== "." && name !== ".." && !name.includes("/") && !name.includes(String.fromCodePoint(0));
+  return typeof name === "string" && name !== "" && name !== "." && name !== ".." && !name.includes("/") && basename(name) === name && !name.includes(String.fromCodePoint(0));
 }
 
 /** `<root>/si-secret-<requestId>/<key>`. A key is a name no path can be made of, and not one an object treats specially: see `isValidKey`. */
 export function filePath(root: string, requestId: string, key: string): string {
   const set = setPath(root, requestId);
-  if (!isValidKey(key)) throw new SecureInputError("invalid_request", "a key is not a valid file name");
+  if (!isValidKey(key) || isDeviceName(key)) throw new SecureInputError("invalid_request", "a key is not a valid file name");
   return join(set, key);
 }
 

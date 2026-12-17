@@ -1,7 +1,8 @@
 import { constants } from "node:fs";
-import { open, type FileHandle } from "node:fs/promises";
+import { lstat, open, type FileHandle } from "node:fs/promises";
 import { SecureInputError } from "../../shared/errors";
 import { errnoToken } from "./descriptor";
+import { onWindows } from "./windows";
 
 /**
  * Why `readPrivateFile` refuses a file for what it is, as opposed to a read that failed just now: a link in its place,
@@ -58,6 +59,8 @@ function failed(error: unknown): PrivateFileError {
 export async function readPrivateFile(path: string, maxBytes: number): Promise<string | null> {
   let handle: FileHandle;
   try {
+    // Windows has no `O_NOFOLLOW`: the link is looked for first, and answered as the flag would.
+    if (onWindows && (await lstat(path)).isSymbolicLink()) throw new PrivateFileError("ELOOP", "link");
     handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   } catch (error) {
     if (errnoToken(error) === "ENOENT") return null;

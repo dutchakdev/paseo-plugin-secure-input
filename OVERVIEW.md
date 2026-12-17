@@ -16,14 +16,15 @@ The agent has four tools, which Paseo serves beside its own: `request_secret` to
 
 ## Setup
 
-- Paseo 0.15.0 or later on the daemon and in the app: an older app does not load the pill, the form or the settings screen. A macOS or Linux daemon with Node.js 22.12 or later; live validation has been on macOS.
+- Paseo 0.15.0 or later on the daemon and in the app: an older app does not load the pill, the form or the settings screen. A macOS, Linux or Windows daemon with Node.js 22.12 or later; live validation has been on macOS.
+- Windows requires Windows PowerShell 5.1 and a local volume with access lists, such as NTFS. The form flags reserved names like `CON` and `NUL` before submission, including on mobile.
 - Paseo must give its tools to agents (`daemon.mcp.injectIntoAgents`): while that is off, no agent has the plugin's tools.
 - Link the skill where your agents read skills, as the [README](https://github.com/dutchakdev/paseo-plugin-secure-input#install) shows.
 - Answer from the app over the relay or Tailscale: a direct LAN connection with a password is not encrypted.
 
 ## When the files go
 
-The plugin writes directories of mode 0700 with files of mode 0600, one per key you filled in. It tries to delete them when the agent releases the set, at the end of the agent's turn that its message starts, when the agent is archived, 15 minutes after the write, and at every start and stop of the plugin. A crash or a failed removal can leave files behind until a later attempt succeeds. Deletion does not overwrite their content.
+The plugin writes directories of mode 0700 with files of mode 0600, one per key you filled in; on Windows, an access list for your account alone takes the place of the modes. It tries to delete them when the agent releases the set, at the end of the agent's turn that its message starts, when the agent is archived, 15 minutes after the write, and at every start and stop of the plugin. A crash or a failed removal can leave files behind until a later attempt succeeds. Deletion does not overwrite their content.
 
 ## What it does not protect against
 

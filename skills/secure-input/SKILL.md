@@ -107,6 +107,8 @@ ssh HOST 'umask 077; mkdir -p ~/.config/app && touch ~/.config/app/token && chmo
 
 `umask 077` makes a new file private; `chmod 600` makes one that was there already private too.
 
+**When you run on Windows**, avoid device names such as `CON`, `NUL`, `PRN`, `AUX`, `COM1` and `LPT1` as keys. Run these commands in Git Bash: PowerShell has no `<`. `umask` and `chmod` do not restrict a local file there, so choose a destination inside the user's own profile folder.
+
 **A credentials file a tool reads by path.** Copy it where it will stay, as above, and point the tool at the copy by its absolute path (`GOOGLE_APPLICATION_CREDENTIALS`, `KUBECONFIG`, a config file). Never point anything at the `si-secret-` path: it is gone at the end of the turn.
 
 **Not blind**, so never:

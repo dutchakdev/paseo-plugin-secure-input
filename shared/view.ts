@@ -31,6 +31,7 @@ export const RequestViewSchema = z
     id: z.string().regex(REQUEST_ID_PATTERN),
     state: z.enum(REQUEST_STATES),
     tamper: z.boolean(),
+    windowsKeys: z.literal(true).optional(),
     errorCode: z.enum(ERROR_CODES).nullable(),
     fields: z.array(FieldViewSchema).max(LIMITS.fields),
     publicKey: z.string().regex(PUBLIC_KEY_PATTERN),
