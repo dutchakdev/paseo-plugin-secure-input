@@ -126,3 +126,13 @@ export const clearDrop = defineRpc({
   input: z.object({}).strict(),
   output: z.object({ released: Count, stuck: Count }).strict(),
 });
+
+/**
+ * Whether an agent has a request that waits, for the reminder above its composer. It answers with the id the form
+ * opens with and the agent's display name when one is known: no key, no label, no reason, never a value.
+ */
+export const pendingRequest = defineRpc({
+  name: "secure-input.request.pending",
+  input: z.object({ agentId: z.string().min(1).max(128) }).strict(),
+  output: z.object({ requestId: z.string().regex(REQUEST_ID_PATTERN).nullable(), name: z.string().max(80).nullable() }).strict(),
+});

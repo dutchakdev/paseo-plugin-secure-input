@@ -6,6 +6,7 @@ import {
   declineRequest,
   fulfillRequest,
   getRequest,
+  pendingRequest,
   readDiagnostics,
   selfTestBegin,
   selfTestFinish,
@@ -14,10 +15,11 @@ import { SecureInputError } from "../../shared/errors";
 import type { FulfillResult, Registry } from "../core/registry";
 import { beginSelfTest, finishSelfTest } from "../core/selftest";
 import { buildView } from "../core/view";
+import { botName } from "./bot-name";
 import type { Runtime } from "./runtime";
 
 export interface HandlerDeps {
-  registry: Pick<Registry, "get" | "fulfill" | "decline" | "clearDrop">;
+  registry: Pick<Registry, "get" | "fulfill" | "decline" | "clearDrop" | "pendingFor">;
   runtime: Pick<Runtime, "attach">;
   diagnostics(): Promise<z.input<typeof DiagnosticsSchema>>;
   /** Told a code (never a message or a value) when a handler's answer did not fit its contract. */
@@ -69,6 +71,15 @@ export function registerHandlers(host: Pick<PluginServerContext, "handle">, { re
     runtime.attach(paseo);
     const answer = checked(selfTestFinish.output, finishSelfTest(probeId, envelope, digest), "selftest_invalid", report);
     if (answer === null) throw cannotShow("self-test");
+    return answer;
+  });
+
+  host.handle(pendingRequest, async ({ agentId }, { paseo }) => {
+    runtime.attach(paseo);
+    const requestId = registry.pendingFor(agentId);
+    const name = requestId === null ? null : await botName(agentId, paseo);
+    const answer = checked(pendingRequest.output, { requestId, name }, "pending_invalid", report);
+    if (answer === null) throw cannotShow("request");
     return answer;
   });
 

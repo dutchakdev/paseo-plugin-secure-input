@@ -557,6 +557,15 @@ export class Registry {
     });
   }
 
+  /** The request of `agentId` that waits and has not outlived `TTL_MS` (the tick that closes it comes once a minute). */
+  pendingFor(agentId: string): string | null {
+    const now = this.deps.now();
+    for (const record of this.records.values()) {
+      if (record.agentId === agentId && record.state === "pending" && now - record.createdAt <= TTL_MS) return record.id;
+    }
+    return null;
+  }
+
   /** A copy: what a caller does to it changes nothing here. */
   get(id: string): RequestRecord | undefined {
     const record = this.records.get(id);

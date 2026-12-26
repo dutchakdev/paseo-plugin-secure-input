@@ -1,6 +1,7 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { keepDaemonHalfAttached } from "./client/attach";
 import { RequestCard } from "./client/card";
+import { addPendingPill } from "./client/pill";
 import { SettingsScreen } from "./client/settings";
 import { CARD_KIND, CARD_VERSION, CardDataSchema } from "./shared/card";
 import { readDiagnostics } from "./shared/contracts";
@@ -13,6 +14,8 @@ export default function contribute(client: PluginClientContext) {
     Component: RequestCard,
   });
   const removeSettings = client.addSettingsScreen({ id: "main", title: "Secure input", icon: "ShieldCheck", Component: SettingsScreen });
+
+  const removePill = addPendingPill(client);
 
   // The daemon half only receives its API handle inside a hook or an RPC. One
   // harmless call lets it publish cards that were waiting.
@@ -29,5 +32,6 @@ export default function contribute(client: PluginClientContext) {
     stopAttaching();
     removeRenderer();
     removeSettings();
+    removePill();
   };
 }

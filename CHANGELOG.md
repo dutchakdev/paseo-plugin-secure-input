@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A reminder above the message box while the open agent waits for a secret, on Paseo versions that have a place for it. It opens the same form as the row in the chat, which later messages push out of sight.
+
 ## 0.6.0 - 2026-12-18
 
 ### Added

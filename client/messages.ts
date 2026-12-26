@@ -35,6 +35,11 @@ const en = {
     name: "Key name",
     pasteArea: "File contents",
   },
+  footer: {
+    needs: "{{name}} needs a secret",
+    needsUnnamed: "This agent needs a secret",
+    enter: "Enter it",
+  },
   pill: {
     tamper: "Suspicious submission",
     delivered: "Delivered",
@@ -133,6 +138,11 @@ const uk = {
     removeFile: "Прибрати файл",
     name: "Назва ключа",
     pasteArea: "Вміст файлу",
+  },
+  footer: {
+    needs: "{{name}} потребує секретні дані",
+    needsUnnamed: "Цей агент потребує секретні дані",
+    enter: "Ввести",
   },
   pill: {
     tamper: "Підозріле подання",
@@ -237,6 +247,11 @@ const ko = {
     name: "키 이름",
     pasteArea: "파일 내용",
   },
+  footer: {
+    needs: "{{name}}에 비밀 값이 필요합니다",
+    needsUnnamed: "이 에이전트에 비밀 값이 필요합니다",
+    enter: "입력하기",
+  },
   pill: {
     tamper: "의심스러운 제출",
     delivered: "전달됨",
@@ -333,6 +348,11 @@ const es = {
     removeFile: "Quitar el archivo",
     name: "Nombre de la clave",
     pasteArea: "Contenido del archivo",
+  },
+  footer: {
+    needs: "{{name}} necesita un dato secreto",
+    needsUnnamed: "Este agente necesita un dato secreto",
+    enter: "Escribirlo",
   },
   pill: {
     tamper: "Envío sospechoso",
