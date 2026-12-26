@@ -1676,6 +1676,7 @@ describe("RPC handlers", () => {
       "secure-input.request.decline",
       "secure-input.request.fulfill",
       "secure-input.request.get",
+      "secure-input.request.pending",
       "secure-input.selftest.begin",
       "secure-input.selftest.finish",
     ]);
@@ -1786,7 +1787,7 @@ describe("RPC handlers", () => {
         clearDrop: () => w.registry.clearDrop(),
         fulfill: (...args: Parameters<Registry["fulfill"]>) => (failing ? Promise.reject(new Error("unexpected")) : w.registry.fulfill(...args)),
       };
-      registerHandlers(fake.host, { registry, runtime: w.runtime, diagnostics: w.diagnostics, report: (code) => void reports.push(code) });
+      registerHandlers(fake.host, { registry: { pendingFor: () => null, ...registry }, runtime: w.runtime, diagnostics: w.diagnostics, report: (code) => void reports.push(code) });
       const daemon = fakeDaemon({});
       const { requestId } = await w.registry.create({ agentId: "agent-1", cwd, title: null }, asking);
       const view = (await fake.call(getRequest.name, { requestId }, daemon.port)) as RequestView;
@@ -1818,7 +1819,7 @@ describe("RPC handlers", () => {
           return garbled ? ({ ok: true, state: "made_up_state" } as never) : result;
         },
       };
-      registerHandlers(fake.host, { registry, runtime: w.runtime, diagnostics: w.diagnostics, report: (code) => void reports.push(code) });
+      registerHandlers(fake.host, { registry: { pendingFor: () => null, ...registry }, runtime: w.runtime, diagnostics: w.diagnostics, report: (code) => void reports.push(code) });
       const daemon = fakeDaemon({});
       const { requestId } = await w.registry.create({ agentId: "agent-1", cwd, title: null }, asking);
       const view = (await fake.call(getRequest.name, { requestId }, daemon.port)) as RequestView;
